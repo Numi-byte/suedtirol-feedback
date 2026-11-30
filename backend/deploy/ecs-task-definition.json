@@ -1,0 +1,45 @@
+{
+  "family": "feedback-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/feedback-backend-execution",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/feedback-backend-task",
+  "containerDefinitions": [
+    {
+      "name": "feedback-backend",
+      "image": "<ACCOUNT_ID>.dkr.ecr.eu-central-1.amazonaws.com/feedback-backend:latest",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "prod" },
+        { "name": "DATABASE_URL", "value": "jdbc:postgresql://<RDS_ENDPOINT>:5432/feedback?sslmode=require" },
+        { "name": "AWS_REGION", "value": "eu-central-1" },
+        { "name": "S3_BUCKET", "value": "<PHOTO_BUCKET>" },
+        { "name": "PORTAL_OWNER_EMAIL", "value": "Numair.Ahmed@sta.bz.it" },
+        { "name": "MSAL_CLIENT_ID", "value": "<ENTRA_APP_CLIENT_ID>" },
+        { "name": "MSAL_TENANT_IDS", "value": "<STA_TENANT_ID>" },
+        { "name": "CORS_ALLOWED_ORIGINS", "value": "https://<public-site-domain>,https://<portal-domain>" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_USER", "valueFrom": "arn:aws:secretsmanager:eu-central-1:<ACCOUNT_ID>:secret:feedback/db:username::" },
+        { "name": "DATABASE_PASSWORD", "valueFrom": "arn:aws:secretsmanager:eu-central-1:<ACCOUNT_ID>:secret:feedback/db:password::" }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"],
+        "interval": 30, "timeout": 5, "retries": 3, "startPeriod": 90
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/feedback-backend",
+          "awslogs-region": "eu-central-1",
+          "awslogs-stream-prefix": "backend",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

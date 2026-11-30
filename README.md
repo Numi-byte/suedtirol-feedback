@@ -5,6 +5,7 @@ Two independent Next.js applications backed by the same hosted Supabase Cloud pr
 - `client/` — public feedback application on port 3000
 - `protected/` — internal administration portal on port 3001
 - `supabase/` — versioned database assets (migrations are planned for Phase 2)
+- `backend/` — Java (Spring Boot) backend for AWS that replaces Supabase: same database logic, Microsoft (MSAL) sign-in, S3 photos. See [backend/README.md](backend/README.md).
 
 ## Security
 
