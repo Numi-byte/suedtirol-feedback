@@ -45,7 +45,13 @@ select pg_temp.must_fail($q$select * from public.list_public_feedback_threads('1
 select pg_temp.check_true((select count(*)=0 from public.stop_feedback), 'anonymous table reads expose no reports');
 update public.stop_points set transport_type='train';
 select pg_temp.check_true((select bool_and(transport_type='bus') from public.list_published_stop_points('11111111-1111-4111-8111-111111111111')), 'anonymous users cannot change transport types');
+select public.create_stop_point_feedback('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',array['seating'],null,'No severity given',null,false,'de');
+select pg_temp.must_fail($q$select public.create_stop_point_feedback('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',array['seating'],'bogus')$q$);
 reset role;
+set constraints capture_structured_test_feedback immediate;
+select pg_temp.check_true((select severity is null and language='de' from public.stop_feedback where description='No severity given'), 'reports without severity are stored with an empty severity');
+select pg_temp.check_true((select results.severity is null from public.feedback_test_results results join public.stop_feedback feedback on feedback.id=results.feedback_id where feedback.description='No severity given'), 'structured snapshot keeps an empty severity');
+delete from public.stop_feedback where description='No severity given';
 select pg_temp.check_true((select count(*)=2 from public.stop_feedback), 'failed requests create no partial reports');
 select pg_temp.check_true((select bus_stop_id='11111111-1111-4111-8111-111111111111' from public.stop_feedback where stop_point_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'), 'parent is derived from point');
 select pg_temp.must_fail($q$insert into public.stop_feedback(bus_stop_id,stop_point_id,severity,language) values ('22222222-2222-4222-8222-222222222222','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','low','en')$q$);
