@@ -33,12 +33,6 @@ async function publicRequest(url: string, publishableKey: string, init: RequestI
   });
 }
 
-const severityDefinitions = [
-  { value: "low", color: "#37a85a" },
-  { value: "medium", color: "#efa51b" },
-  { value: "high", color: "#e64a46" },
-] as const;
-
 function SubmitButton({ disabled, pending, copy }: { disabled: boolean; pending: boolean; copy: FeedbackFormCopy }) {
   return (
     <button type="submit" disabled={disabled || pending} aria-disabled={disabled || pending}>
@@ -62,7 +56,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
   const photoLimit = (config.max_photo_bytes/1024/1024).toLocaleString(language);
   const photoTypes = copy.photoTypes.replace("10",photoLimit);
   const photoErrorMessage = copy.photoError.replace("10",photoLimit);
-  const severity = severityDefinitions.map(item => ({ ...item, label: copy[item.value] }));
   const [step, setStep] = useState(1);
   const wizardRef = useRef<HTMLFormElement>(null);
   const previousStep = useRef(step);
@@ -75,7 +68,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
     panel?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [step]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [level, setLevel] = useState("medium");
   const [description, setDescription] = useState("");
   const [contact, setContact] = useState(false);
   const [email, setEmail] = useState("");
@@ -178,7 +170,7 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
         body: JSON.stringify({
           p_stop_point_id: pointId,
           p_categories: selected,
-          p_severity: level,
+          p_severity: null,
           p_description: description.trim() || null,
           p_email: contact ? email.trim() : null,
           p_consent_to_contact: contact,
@@ -216,7 +208,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
       const handoff = new URLSearchParams({ lang: language, point_id: pointId });
       if (stopName.trim()) handoff.set("stop", stopName.trim());
       if (selected.length) handoff.set("cats", selected.join(","));
-      handoff.set("sev", level);
       if (description.trim()) handoff.set("msg", description.trim().slice(0, 500));
       if (photoUploadFailed) handoff.set("photo", "failed");
       submitted = true;
@@ -265,7 +256,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
         <input type="hidden" name="point_id" value={pointId} />
         <input type="hidden" name="stop_name" value={stopName} />
         <input type="hidden" name="language" value={language} />
-        <input type="hidden" name="severity" value={level} />
 
         <fieldset tabIndex={-1} className={`wizard-panel ${step === 1 ? "current" : ""} ${showCategoryError ? "panel-invalid" : ""}`} aria-describedby={showCategoryError ? "category-error" : undefined}>
           <legend><span>1</span> {copy.categoryStep} <b className="required-mark" aria-label={copy.required}>*</b></legend>
@@ -283,13 +273,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
 
         <fieldset tabIndex={-1} className={`wizard-panel ${step === 2 ? "current" : ""}`}>
           <legend><span>2</span> {copy.detailsStep}</legend>
-          <label className="field-label">{copy.severityQuestion} <em>{copy.optional}</em></label>
-          <div className="severity-options">
-            {severity.map((item) => <label key={item.value} className={level === item.value ? "checked" : ""}>
-              <input type="radio" name="severity_ui" value={item.value} checked={level === item.value} onChange={() => setLevel(item.value)} />
-              <i style={{ background: item.color }} />{item.label}
-            </label>)}
-          </div>
           <label className="field-label" htmlFor="description">{copy.description}</label>
           <textarea id="description" name="description" maxLength={500} rows={5} value={description} onChange={(event) => setDescription(event.target.value)} />
           <span className="character-count">{description.length} / 500</span>
@@ -315,7 +298,6 @@ export function FeedbackForm({ placeId, pointId, stopName, stopLocation, transpo
           <div className="review-card">
             <h3>{copy.selectedCategories}</h3>
             {activeCategories.length ? activeCategories.map((item) => <div className="review-category" key={item.slug}><i><FeedbackCategoryIcon slug={item.slug} icon={item.icon} /></i>{item.label}</div>) : <p className="review-empty">{copy.noCategory}</p>}
-            <h3>{copy.severity}</h3><p><b className={`severity-dot ${level}`} />{severity.find((item) => item.value === level)?.label}</p>
             <h3>{copy.yourDescription}</h3><p>{description || copy.noDescription}</p>
             {preview && config.photos_enabled && <><h3>{copy.photo}</h3><Image className="review-photo" src={preview} width={88} height={60} unoptimized alt={copy.selectedPhoto} /></>}
             <h3>{copy.contact}</h3><p>{contact ? <>{copy.contactYes}<br />{email}</> : copy.contactNo}</p>

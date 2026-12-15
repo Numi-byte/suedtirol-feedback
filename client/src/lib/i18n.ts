@@ -34,7 +34,7 @@ export const translations = {
       stepsTitle: "Sende deine Rückmeldung in vier einfachen Schritten.",
       steps: [
         { title: "Wähle eine Haltestelle aus", copy: "Finde die Haltestelle, die du bewerten möchtest, auf der Karte oder in der Haltestellenliste und tippe auf „Feedback geben“." },
-        { title: "Situation beschreiben", copy: "Wähle die zutreffenden Themen und gib an, wie stark dich das Problem beeinträchtigt: gering, mittel oder hoch." },
+        { title: "Situation beschreiben", copy: "Wähle die zutreffenden Themen aus." },
         { title: "Details hinzufügen (optional)", copy: "Beschreibe die Situation genauer, gerne auch mit einem Foto." },
         { title: "Prüfen und absenden", copy: "Kontrolliere deine Angaben in der Übersicht und sende die Rückmeldung ab." },
       ],
@@ -113,7 +113,7 @@ export const translations = {
       stepsTitle: "Invia la tua segnalazione in quattro semplici passi",
       steps: [
         { title: "Scegli la fermata", copy: "Trova la fermata che vuoi valutare sulla mappa o sull’elenco fermate e premi «Lascia un feedback»." },
-        { title: "Descrivi la situazione", copy: "Seleziona i temi pertinenti e indica quanto il problema ti limita: gravità bassa, media o alta." },
+        { title: "Descrivi la situazione", copy: "Seleziona i temi pertinenti." },
         { title: "Aggiungi dettagli (facoltativo)", copy: "Descrivi meglio la situazione che ci vuoi segnalare, magari utilizzando una foto." },
         { title: "Controlla e invia", copy: "Verifica i dati nel riepilogo e invia il feedback." },
       ],
@@ -192,7 +192,7 @@ export const translations = {
       stepsTitle: "Send your feedback in four simple steps",
       steps: [
         { title: "Choose a stop", copy: "Find the stop you want to rate on the map or in the stop list and select “Give feedback”." },
-        { title: "Describe the situation", copy: "Choose the relevant topics and indicate how much the problem affects you: low, medium or high severity." },
+        { title: "Describe the situation", copy: "Choose the relevant topics." },
         { title: "Add details (optional)", copy: "Describe the situation in more detail, adding a photo if you wish." },
         { title: "Check and submit", copy: "Review your details in the summary and submit your feedback." },
       ],
