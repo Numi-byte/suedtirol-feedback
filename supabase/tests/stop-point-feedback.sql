@@ -78,5 +78,7 @@ select pg_temp.check_true((select count(*)=0 from public.list_public_stop_point_
 select pg_temp.must_fail($q$select public.create_stop_point_feedback('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',array['seating'],'low')$q$);
 reset role;
 select pg_temp.check_true((select stop_point_id is null and status='in_review' from public.stop_feedback where id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'), 'legacy report retained and reviewable without reassignment');
+-- PostgREST rejects every call (PGRST203) when a second overload exists.
+select pg_temp.check_true((select count(*)=1 from pg_proc where pronamespace='public'::regnamespace and proname='create_stop_point_feedback'), 'exactly one public submission function');
 rollback;
 \echo 'PASS: point isolation, publication, permissions, replies, defaults, reimport, retention and legacy workflow'
